@@ -1,0 +1,80 @@
+---
+slug: sports-betting-platform
+title: Sports Betting & Automated Settlement
+summary: "A full-stack wagering platform where odds ingestion and payout settlement are separate pipelines, so a scoring feed outage cannot corrupt a balance."
+role: Backend architecture and frontend
+featured: false
+order: 5
+effect: settlement
+demo: https://gambler-frontend-steel.vercel.app/
+tags: [Full-stack, Backend]
+stack:
+  - TypeScript
+  - Node.js
+  - Express
+  - Next.js
+  - Prisma
+  - PostgreSQL
+links:
+  - label: "Frontend repository"
+    url: https://github.com/6eyeuser/gambler-frontend
+repo: https://github.com/6eyeuser/gambler-backend
+metrics:
+  - value: "10"
+    label: "Global sports leagues handled by one odds pipeline"
+  - value: "ACID"
+    label: "Settlement written as Prisma transactions"
+  - value: "Live"
+    label: "Deployed frontend with a REST backend"
+---
+
+import { Architecture } from "@/components/architecture";
+
+## The problem
+
+A betting platform is a ledger with a sports feed attached. The feed is unreliable — matches start late, scores arrive out of order, providers send corrections — and money is already committed against the number that arrived first. If settlement runs inside the same loop that ingests odds, one malformed payload can leave a wager half-paid.
+
+The brief was a working platform across ten leagues where the odds path and the money path are separate, and where a settlement either fully commits or does nothing. Split by responsibility:
+
+| Path | Owns | Failure it absorbs |
+| --- | --- | --- |
+| Odds ingestion | Fixtures, markets, locked prices | Late, out-of-order or corrected scores |
+| Settlement | Wager state, wallets, ledger | Never writes a partial balance |
+
+Neither path can leave the other half-written, because they meet only at committed database state.
+
+## Approach
+
+- **Two pipelines, one database.** A Node.js and Express backend owns live odds synchronisation and user wallets, but settlement is a distinct job that reads finished matches rather than reacting inline to every feed event.
+- **Separated reads and writes.** Odds fetching updates fixtures and locked prices; payout logic reads those fixtures and writes wallet and wager state. A bad score payload can delay a settlement, but it cannot write a partial balance.
+- **ACID settlement through Prisma.** Each settlement is a Prisma transaction: mark the wager settled, credit the wallet, append the ledger entry. A failure rolls the whole thing back and the job retries.
+- **Locked odds.** The price a user accepts is stored on the wager, so a later odds refresh cannot silently change what was bet.
+- **Next.js dashboard.** Active wagers, locked odds, wallet balance and history in one view, talking to the REST backend.
+- **Fault-tolerant ingestion.** Provider responses are treated as untrusted: matches are matched by external id, duplicate score updates are idempotent, and a failed fetch never blocks the settlement worker.
+
+<Architecture
+  steps={[
+    "Odds provider feed for ten leagues",
+    "Express ingestion: fixtures, markets, prices",
+    "Wager placed with locked odds",
+    "Match finishes, result recorded",
+    "Prisma transaction: settle, credit, log",
+    "Dashboard reflects the new ledger",
+  ]}
+/>
+
+## Results
+
+| Part | What it does | Link |
+| --- | --- | --- |
+| Backend | Odds sync, wallets, settlement worker | [gambler-backend](https://github.com/6eyeuser/gambler-backend) |
+| Frontend | Next.js dashboard for wagers and history | [gambler-frontend](https://github.com/6eyeuser/gambler-frontend) |
+| Live | Working demo deployment | [gambler-frontend-steel.vercel.app](https://gambler-frontend-steel.vercel.app/) |
+
+Ten leagues run through one normalised schema, and the separation means the settlement job can be replayed after an incident without asking the odds provider for anything.
+
+## What went wrong
+
+The first version settled inside the ingestion handler, and that was the bug worth keeping: a score correction arrived after a payout, so the ledger and the fixture disagreed with no record of which was authoritative. Moving settlement into its own transaction boundary and treating the feed as eventually consistent fixed the class, not the instance.
+
+The remaining sharp edge is time. A match that never reports a final score holds its wagers open indefinitely, so any real deployment needs an explicit void or manual-review path rather than an unbounded wait. That is the next piece of work, and it is deliberately not hidden behind a "done" label.

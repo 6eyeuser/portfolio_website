@@ -1,0 +1,88 @@
+---
+slug: astralock
+title: AstraLock
+summary: "A software-defined tracking loop for free-space optical links: edge vision finds the beam, sub-pixel centroiding centres it, and an EKF keeps lock through a blackout."
+role: System design and simulation
+featured: false
+order: 8
+effect: orbit
+demo: https://satellite-tracker-rtbw.onrender.com/
+tags: [Computer Vision, AI, Research]
+stack:
+  - Python
+  - YOLO11 / TensorRT
+  - OpenCV
+  - Extended Kalman Filter
+  - Flask
+  - ROS2
+repo: https://github.com/6eyeuser/AstraLock
+metrics:
+  - value: "120+"
+    label: "Frames per second for edge-vision detection on COTS hardware"
+  - value: "4"
+    label: "Stages in the tracking loop, from sensor to actuator"
+  - value: "-75%"
+    label: "Projected CAPEX against legacy controllers (simulated)"
+---
+
+import { Architecture } from "@/components/architecture";
+import { BarFigure } from "@/components/data-viz";
+
+## The problem
+
+Free-space optical communication carries terabit-class bandwidth between ground stations and low-Earth-orbit satellites, and it is physically fragile. A laser beam a few centimetres wide has to stay pointed through wind shear, thermal expansion, daylight scatter and cloud. Legacy ground stations solve this with proprietary analog controllers permanently coupled to one fast steering mirror, at a cost that keeps the technology in the lab.
+
+AstraLock is a software-defined alternative: cheap edge vision for acquisition, deterministic maths for centring, and a predictive filter that keeps pointing when the beam disappears.
+
+## Approach
+
+- **Edge-vision noise rejection.** YOLO11, exported through TensorRT, isolates the optical beacon's region of interest at **120+ FPS** on commercial edge hardware, rejecting daylight noise and atmospheric scatter that blind analog threshold sensors.
+- **Sub-pixel centroiding.** Inside the ROI, OpenCV applies 2D Gaussian fitting and image moments to recover the exact sub-pixel centre of the laser spot, which is finer than the sensor's pixel grid.
+- **Predictive kinematics.** An Extended Kalman Filter models position, velocity and orbital curvature. During a blackout it predicts the trajectory and keeps the receiver pre-aligned, so optical contact resumes into a locked state instead of a blind spiral search.
+- **Hardware-agnostic actuation.** Sub-pixel error becomes a stabilised command published over ROS2, decoupling the tracking software from a specific gimbal or mirror vendor.
+- **A simulation that earns trust.** A Flask prototype runs a true-delta-time physics engine with sliders for wind shear, jitter and noise, and a blackout toggle that demonstrates the EKF crosshair holding a virtual lock.
+
+<Architecture
+  steps={[
+    "SWIR / NIR optical sensor feed",
+    "YOLO11 + TensorRT ROI at 120+ FPS",
+    "Signal? active lock or blackout",
+    "OpenCV Gaussian sub-pixel centroid",
+    "EKF update or trajectory prediction",
+    "PID → ROS2 → steering mirror or gimbal",
+  ]}
+/>
+
+## Results
+
+Every figure in this table is **projected or simulated** by the physics engine, not measured on hardware. They are included because the comparison is the argument the prototype makes, and labelled because pretending otherwise would be dishonest.
+
+| Metric | Legacy hardware | AstraLock |
+| --- | --- | --- |
+| System CAPEX (relative) | 100% | 25% |
+| Re-acquisition downtime | 60% | 5% |
+| Signal loss in turbulence | 45% | 4% |
+| Control latency overhead | 40% | 8% |
+| Daylight noise interference | 30% | 2% |
+
+<BarFigure
+  caption="Reduction against the legacy hardware baseline (simulated)"
+  max={100}
+  rows={[
+    { label: "System CAPEX", value: 75 },
+    { label: "Re-acquisition downtime", value: 91.7 },
+    { label: "Signal loss in turbulence", value: 91.1 },
+    { label: "Control latency overhead", value: 80 },
+    { label: "Daylight noise interference", value: 93.3 },
+  ]}
+/>
+
+The live simulation is the real artefact: it runs the control loop in the browser with adjustable disturbance, so the claim can be inspected rather than taken on faith.
+
+## What went wrong
+
+**A frame-rate-dependent integrator.** The first control loop assumed a fixed timestep, so the same disturbance produced different behaviour on a fast machine and a slow one. Moving to a true delta-time engine made the simulation reproducible and exposed that some of the early "stability" was really just a high frame rate.
+
+**Vision alone cannot hold a lock.** Detection drops the moment the beam is occluded, and a system that only reacts to pixels re-acquires slowly by construction. The virtual-lock state exists because the filter, not the camera, has to own continuity through a blackout.
+
+**Limits.** No hardware has been driven yet. TensorRT engines, a physical fast steering mirror and a real SWIR camera are the next phase; everything above that line is simulation. The roadmap runs through hardware-in-the-loop validation, adaptive optics for wavefront correction, UKF handover between satellites, and only then quantum-link pointing budgets.
