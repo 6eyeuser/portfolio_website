@@ -57,9 +57,9 @@ export function ProjectFilter({ projects }: { projects: ProjectFrontmatter[] }) 
         </span>
       </div>
 
-      <div className="mt-8">
+      <div className="mt-8 space-y-3">
         {visible.length === 0 ? (
-          <p className="border-t border-line py-8 text-sm text-muted">
+          <p className="border border-line p-5 text-sm text-muted sm:p-6">
             No projects with that tag.
           </p>
         ) : (

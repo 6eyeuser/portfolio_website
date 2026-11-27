@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLinks } from "@/components/contact-links";
-import { PrintButton } from "@/components/print-button";
 import { contact, education, experience, profile, skills } from "@/content/profile";
 import { getOriginal } from "@/lib/documents";
 import { getProjects } from "@/lib/projects";
@@ -31,11 +30,6 @@ export default function ResumePage() {
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-3">
-          <PrintButton
-            label="Print / save as PDF"
-            originalLabel="Print original PDF"
-            file={resumeOriginal.view}
-          />
           <a
             href={contact.email ? `mailto:${contact.email}` : "/contact"}
             className="inline-flex items-center border border-line px-4 py-2 text-sm text-muted transition-colors duration-200 hover:border-accent hover:text-accent"
@@ -54,8 +48,8 @@ export default function ResumePage() {
       </div>
 
       <p className="mt-8 max-w-[68ch] text-sm text-muted">
-        This page is the readable version of the resume. Printing it, or the download button, opens the original
-        document, and every project links out to its own case study with the full harness.
+        This page is the readable version of the resume. The download button opens the original on Google
+        Drive, and every project links out to its own case study with the full harness.
       </p>
 
       <div className="mt-14 space-y-14">

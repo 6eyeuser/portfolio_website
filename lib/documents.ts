@@ -15,8 +15,7 @@ type Original = {
 const originals: Record<DocumentKind, Original> = {
   resume: {
     view: "https://docs.google.com/document/d/1qBqB34fMbukmT7lcnWsjkE9h1ZoK4Q2JEfeDnv45bro/edit?usp=sharing",
-    download:
-      "https://docs.google.com/document/d/1qBqB34fMbukmT7lcnWsjkE9h1ZoK4Q2JEfeDnv45bro/export?format=pdf",
+    download: "https://drive.google.com/file/d/1b8O2gXcCNXo7FApFGFQbs_O_GZWa60K3/view?usp=sharing",
   },
   certificate: {
     view: "https://drive.google.com/file/d/1nrnYvcedzq4Kfp0YxXm5Mg8t2OvypRxM/view?usp=sharing",

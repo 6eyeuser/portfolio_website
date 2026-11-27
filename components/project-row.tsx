@@ -6,7 +6,7 @@ export function ProjectRow({ project }: { project: ProjectFrontmatter }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="group block border-t border-line py-8 transition-colors duration-200 first:border-t-0 hover:bg-line/20"
+      className="group block border border-line p-5 transition-colors duration-200 hover:border-accent/40 hover:bg-line/20 sm:p-6"
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-2xl">

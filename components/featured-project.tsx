@@ -13,23 +13,23 @@ export function FeaturedProject({
 }) {
   return (
     <article
-      className="grid gap-6 border-t border-line py-10 first:border-t-0 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-10"
+      className="grid grid-cols-[minmax(0,34%)_minmax(0,1fr)] items-start gap-x-3 gap-y-5 border border-line p-4 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-x-10 sm:p-6"
       data-reveal
     >
       <Link
         href={`/projects/${project.slug}`}
         aria-label={project.title}
-        className="effect-link block"
+        className="effect-link block sm:row-span-3"
       >
-        <ProjectEffect variant={project.effect} height={168} />
+        <ProjectEffect variant={project.effect} className="effect-featured" />
       </Link>
 
-      <div className="min-w-0">
+      <div className="min-w-0 sm:col-start-2 sm:row-start-1">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="font-mono text-xs tabular-nums text-muted">
             {String(index).padStart(2, "0")}
           </span>
-          <h3 className="text-xl font-semibold tracking-tight">
+          <h3 className="min-w-0 flex-1 text-lg font-semibold tracking-tight sm:text-xl">
             <Link href={`/projects/${project.slug}`} className="link">
               {project.title}
             </Link>
@@ -37,22 +37,22 @@ export function FeaturedProject({
         </div>
 
         <p className="mt-3 max-w-2xl text-sm text-muted">{project.summary}</p>
+      </div>
 
-        <div className="mt-6">
-          <MetricRow metrics={project.metrics} />
-        </div>
+      <div className="col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-2">
+        <MetricRow metrics={project.metrics} />
+      </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-          {project.tags.map((tag) => (
-            <Tag key={tag}>{tag}</Tag>
-          ))}
-          <Link
-            href={`/projects/${project.slug}`}
-            className="ml-auto font-mono text-xs text-accent hover:underline"
-          >
-            Case study →
-          </Link>
-        </div>
+      <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-2 sm:col-span-1 sm:col-start-2 sm:row-start-3">
+        {project.tags.map((tag) => (
+          <Tag key={tag}>{tag}</Tag>
+        ))}
+        <Link
+          href={`/projects/${project.slug}`}
+          className="ml-auto font-mono text-xs text-accent hover:underline"
+        >
+          Case study →
+        </Link>
       </div>
     </article>
   );

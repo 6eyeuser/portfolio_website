@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PrintButton } from "@/components/print-button";
 import { certificate, profile } from "@/content/profile";
 import { getOriginal } from "@/lib/documents";
 
@@ -36,11 +35,6 @@ export default function CertificatePage() {
           >
             Download PDF
           </a>
-          <PrintButton
-            label="Print certificate"
-            originalLabel="Print original certificate"
-            file={certificateOriginal.view}
-          />
         </div>
       </div>
 
@@ -98,7 +92,7 @@ export default function CertificatePage() {
       </article>
 
       <p className="mx-auto mt-6 max-w-3xl font-mono text-[0.625rem] uppercase tracking-widest text-muted">
-        Certificate text reproduced from the signed copy; printing opens the original document
+        Certificate text reproduced from the signed copy; the download opens the original on Google Drive
       </p>
     </div>
   );

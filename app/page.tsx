@@ -14,56 +14,51 @@ export default function HomePage() {
   return (
     <>
       <section className="page-container pb-16 pt-14 sm:pb-24 sm:pt-24">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-20">
-          <div className="min-w-0">
-            <p className="mono-label">
-              {profile.availability} · {profile.location}
-            </p>
+        <p className="mono-label">
+          {profile.availability} · {profile.location}
+        </p>
 
-            <h1 data-detect className="mt-6 max-w-4xl text-2xl font-semibold sm:text-3xl">
+        <div className="mt-6 flex items-center gap-4 sm:gap-6">
+          <div className="relative size-20 shrink-0 overflow-hidden rounded-full border border-line bg-line/30 sm:size-28">
+            <Image
+              src={profile.photo}
+              alt={`${profile.name} portrait`}
+              fill
+              priority
+              sizes="(min-width: 640px) 112px, 80px"
+              className="object-cover"
+            />
+          </div>
+
+          <div className="min-w-0">
+            <h1 data-detect className="text-xl font-semibold sm:text-3xl">
               {profile.name}
             </h1>
-
-            <p data-detect className="mt-3 text-lg text-muted">
+            <p data-detect className="mt-2 text-base text-muted sm:text-lg">
               {profile.role}
             </p>
-
-            <p data-detect className="mt-8 max-w-[62ch] text-base">
-              {profile.headline}
-            </p>
-
-            <p className="mt-4 max-w-[62ch] text-base text-muted">{profile.intro}</p>
-
-            <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm">
-              <Link href="#work" className="link">
-                Selected work
-              </Link>
-              <Link href="/resume" className="link">
-                Resume
-              </Link>
-              <a href={`mailto:${contact.email}`} className="link">
-                Email
-              </a>
-              <a href="#contact" className="link">
-                Elsewhere
-              </a>
-            </div>
           </div>
+        </div>
 
-          <div>
-            <div className="border border-line p-2">
-              <Image
-                src={profile.photo}
-                alt={`${profile.name} portrait`}
-                width={656}
-                height={763}
-                priority
-                sizes="(min-width: 1024px) 256px, 60vw"
-                className="h-auto w-full object-cover"
-              />
-            </div>
-            <p className="mono-label mt-3">Kartik Kumar · 2026</p>
-          </div>
+        <p data-detect className="mt-10 max-w-[62ch] text-base">
+          {profile.headline}
+        </p>
+
+        <p className="mt-4 max-w-[62ch] text-base text-muted">{profile.intro}</p>
+
+        <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm">
+          <Link href="#work" className="link">
+            Selected work
+          </Link>
+          <Link href="/resume" className="link">
+            Resume
+          </Link>
+          <a href={`mailto:${contact.email}`} className="link">
+            Email
+          </a>
+          <a href="#contact" className="link">
+            Elsewhere
+          </a>
         </div>
       </section>
 
@@ -76,7 +71,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-10">
+          <div className="mt-10 space-y-4">
             {featured.map((project, index) => (
               <FeaturedProject key={project.slug} project={project} index={index + 1} />
             ))}
@@ -90,15 +85,6 @@ export default function HomePage() {
           <h2 className="mt-4 text-2xl font-semibold sm:text-3xl">Experience</h2>
 
           <ExperienceTimeline entries={experience} />
-
-          <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm">
-            <Link href="/resume" className="link">
-              Full resume
-            </Link>
-            <Link href="/certificate" className="link">
-              Internship certificate
-            </Link>
-          </div>
         </div>
       </section>
 

@@ -30,8 +30,8 @@ export function CvDetect() {
           // Label sits above the box unless there is no room at the top.
           const labelTop = rect.top > 34 ? "-17px" : "100%";
           return {
-            x: Math.round(rect.left - 4),
-            y: Math.round(rect.top - 4),
+            x: Math.round(rect.left + window.scrollX - 4),
+            y: Math.round(rect.top + window.scrollY - 4),
             w: Math.round(rect.width + 8),
             h: Math.round(rect.height + 8),
             label: `${String(index).padStart(2, "0")} text ${(0.98 - index * 0.03).toFixed(2)}`,
