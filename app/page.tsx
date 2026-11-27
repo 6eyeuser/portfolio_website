@@ -18,18 +18,7 @@ export default function HomePage() {
           {profile.availability} · {profile.location}
         </p>
 
-        <div className="mt-6 flex items-center gap-4 sm:gap-6">
-          <div className="relative size-20 shrink-0 overflow-hidden rounded-full border border-line bg-line/30 sm:size-28">
-            <Image
-              src={profile.photo}
-              alt={`${profile.name} portrait`}
-              fill
-              priority
-              sizes="(min-width: 640px) 112px, 80px"
-              className="object-cover"
-            />
-          </div>
-
+        <div className="mt-6 flex items-start justify-between gap-4 sm:gap-6">
           <div className="min-w-0">
             <h1 data-detect className="text-xl font-semibold sm:text-3xl">
               {profile.name}
@@ -37,6 +26,17 @@ export default function HomePage() {
             <p data-detect className="mt-2 text-base text-muted sm:text-lg">
               {profile.role}
             </p>
+          </div>
+
+          <div className="relative size-32 shrink-0 overflow-hidden rounded-full border border-line bg-line/30 sm:size-48">
+            <Image
+              src={profile.photo}
+              alt={`${profile.name} portrait`}
+              fill
+              priority
+              sizes="(min-width: 640px) 192px, 128px"
+              className="object-cover"
+            />
           </div>
         </div>
 

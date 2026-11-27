@@ -505,24 +505,43 @@ html.has-custom-cursor [role="button"] {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--line);
-  background:
-    radial-gradient(
-      120% 100% at 15% 0%,
-      color-mix(in srgb, var(--accent) 9%, transparent),
-      transparent 62%
-    ),
-    color-mix(in srgb, var(--line) 10%, transparent);
+  /* Every scene is drawn on a flat black stage, in both themes. */
+  background: #08090b;
+  transition: border-color 360ms ease-out;
+}
+
+/* A slow white sheen that only shows on hover: light without colour. */
+.effect-frame::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.07) 50%,
+    transparent 58%
+  );
+  opacity: 0;
+  transform: translateX(-18%);
   transition:
-    border-color 360ms ease-out,
-    background-color 360ms ease-out;
+    opacity 520ms ease-out,
+    transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.effect-link:hover .effect-frame::before {
+  opacity: 1;
+  transform: translateX(14%);
 }
 
 .effect-frame::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 35%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 /* Detail pages give the scene real vertical room instead of a letterbox strip. */
@@ -574,17 +593,24 @@ html.has-custom-cursor [role="button"] {
   position: absolute;
   left: 10px;
   top: 8px;
-  z-index: 1;
+  z-index: 3;
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: rgba(233, 235, 238, 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .effect-link:hover canvas {
     transform: none;
+  }
+
+  .effect-frame::before,
+  .effect-link:hover .effect-frame::before {
+    opacity: 0;
+    transform: none;
+    transition: none;
   }
 }
 

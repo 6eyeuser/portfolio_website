@@ -13,13 +13,13 @@ export function FeaturedProject({
 }) {
   return (
     <article
-      className="grid grid-cols-[minmax(0,34%)_minmax(0,1fr)] items-start gap-x-3 gap-y-5 border border-line p-4 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-x-10 sm:p-6"
+      className="relative grid grid-cols-[minmax(0,34%)_minmax(0,1fr)] items-start gap-x-3 gap-y-5 border border-line p-4 transition-colors hover:border-accent/40 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-x-10 sm:p-6"
       data-reveal
     >
       <Link
         href={`/projects/${project.slug}`}
         aria-label={project.title}
-        className="effect-link block sm:row-span-3"
+        className="effect-link relative z-10 block sm:row-span-3"
       >
         <ProjectEffect variant={project.effect} className="effect-featured" />
       </Link>
@@ -30,7 +30,10 @@ export function FeaturedProject({
             {String(index).padStart(2, "0")}
           </span>
           <h3 className="min-w-0 flex-1 text-lg font-semibold tracking-tight sm:text-xl">
-            <Link href={`/projects/${project.slug}`} className="link">
+            <Link
+              href={`/projects/${project.slug}`}
+              className="link after:absolute after:inset-0 after:content-['']"
+            >
               {project.title}
             </Link>
           </h3>
@@ -49,7 +52,7 @@ export function FeaturedProject({
         ))}
         <Link
           href={`/projects/${project.slug}`}
-          className="ml-auto font-mono text-xs text-accent hover:underline"
+          className="relative z-10 ml-auto font-mono text-xs text-accent hover:underline"
         >
           Case study →
         </Link>

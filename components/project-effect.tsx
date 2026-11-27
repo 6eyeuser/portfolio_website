@@ -15,20 +15,29 @@ const CAPTIONS: Record<Effect, string> = {
 };
 
 /**
- * Secondary and tertiary hues, in degrees. Tone 0 is always the theme accent,
- * so each scene is chromatic but still follows the site palette: green/rose for
- * the trading desk, amber/violet for the router's two models, and so on.
+ * Instrument palette: white structure over black, with up to two muted signal
+ * hues. Tone 0 is always the ink, tone 1 and tone 2 are the scene's channels
+ * (enter/exit, up/down, cheap/strong). Keeping it to four colours is what makes
+ * eight different scenes read as one professional set.
  */
-const TONES: Record<Effect, [number, number]> = {
-  sql: [246, 34],
-  router: [265, 38],
-  terminal: [145, 200],
-  trading: [152, 352],
-  settlement: [265, 205],
-  vision: [195, 128],
-  text: [350, 150],
-  orbit: [205, 32],
+const INK = "#e9ebee";
+const GREEN = "#4cc38a";
+const RED = "#e06a62";
+const BLUE = "#6d92e8";
+
+const TONES: Record<Effect, [string, string]> = {
+  sql: [BLUE, GREEN],
+  router: [BLUE, GREEN],
+  terminal: [GREEN, BLUE],
+  trading: [RED, GREEN],
+  settlement: [GREEN, BLUE],
+  vision: [BLUE, GREEN],
+  text: [RED, GREEN],
+  orbit: [BLUE, GREEN],
 };
+
+/** The stage every scene is drawn on. */
+const STAGE_BG = "#08090b";
 
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, "Courier New", monospace';
 
@@ -63,41 +72,6 @@ function mix(color: string, alpha: number) {
   return `color-mix(in srgb, ${color.trim()} ${Math.round(alpha * 100)}%, transparent)`;
 }
 
-/**
- * Recolour a token to a chosen hue while keeping it in the theme's tonal range,
- * so a secondary tone always sits at the accent's weight in either theme.
- */
-function tinted(color: string, hue: number) {
-  const rgb = hexToRgb(color);
-  if (!rgb) return color;
-  const [r, g, b] = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255] as [number, number, number];
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const delta = max - min;
-  const baseL = (max + min) / 2;
-  let s = 0;
-  if (delta > 0.0001) s = baseL > 0.5 ? delta / (2 - max - min) : delta / (max + min);
-
-  s = Math.min(0.92, Math.max(0.66, s));
-  const l = Math.min(0.6, Math.max(0.34, baseL + 0.05));
-
-  const hueToRgb = (p: number, q: number, input: number) => {
-    const t = mod(input, 1);
-    if (t < 1 / 6) return p + (q - p) * 6 * t;
-    if (t < 1 / 2) return q;
-    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-    return p;
-  };
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-  const p = 2 * l - q;
-  const h = mod(hue, 360) / 360;
-  const out: [number, number, number] = [
-    Math.round(hueToRgb(p, q, h + 1 / 3) * 255),
-    Math.round(hueToRgb(p, q, h) * 255),
-    Math.round(hueToRgb(p, q, h - 1 / 3) * 255),
-  ];
-  return `#${out.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
-}
 
 type ShapeOptions = {
   fill?: number;
@@ -117,10 +91,8 @@ type ShapeOptions = {
  */
 class Painter {
   private readonly ctx: CanvasRenderingContext2D;
-  private readonly hues: [number, number];
-  private accent = "#0f766e";
-  private lineColor = "#e6e6e2";
-  private tones: string[] = ["#0f766e", "#0f766e", "#0f766e"];
+  private readonly hues: [string, string];
+  private tones: string[] = [INK, INK, INK];
   private pattern: HTMLCanvasElement | null = null;
   private dpr = 1;
   /** Horizontal extent the composition is drawn into, centred in the frame. */
@@ -131,13 +103,13 @@ class Painter {
   height = 1;
   scale = 1;
 
-  constructor(ctx: CanvasRenderingContext2D, hues: [number, number]) {
+  constructor(ctx: CanvasRenderingContext2D, hues: [string, string]) {
     this.ctx = ctx;
     this.hues = hues;
   }
 
   private tone(index = 0) {
-    return this.tones[index] ?? this.tones[0] ?? this.accent;
+    return this.tones[index] ?? this.tones[0] ?? INK;
   }
 
   private X(value: number) {
@@ -164,17 +136,10 @@ class Painter {
     ctx.closePath();
   }
 
-  /** Re-read the theme tokens and rebuild the dotted backdrop. */
+  /** Rebuild the stage: solid black, faint grid, two soft signal glows. */
   update(dpr: number) {
     this.dpr = dpr;
-    const styles = getComputedStyle(document.documentElement);
-    this.accent = styles.getPropertyValue("--accent").trim() || this.accent;
-    this.lineColor = styles.getPropertyValue("--line").trim() || this.lineColor;
-    this.tones = [
-      this.accent,
-      tinted(this.accent, this.hues[0]),
-      tinted(this.accent, this.hues[1]),
-    ];
+    this.tones = [INK, this.hues[0], this.hues[1]];
     // A 6:1 banner would stretch every scene flat, so the composition keeps a
     // sane aspect and sits centred in the frame instead.
     this.stage = Math.min(this.width, this.height * 3.4);
@@ -197,31 +162,50 @@ class Painter {
 
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
+    // Flat black stage: the scene should read like an instrument, not art.
+    ctx.fillStyle = STAGE_BG;
+    ctx.fillRect(0, 0, this.width, this.height);
+
     const span = Math.max(this.width, this.height);
-    const pools: [number, number, number, number][] = [
-      [0.14, -0.06, 0.9, 0.14],
-      [0.92, 0.1, 0.7, 0.09],
-      [0.54, 1.06, 0.55, 0.05],
+    const pools: [number, number, number, number, number][] = [
+      [0.12, -0.06, 0.85, 0.06, 1],
+      [0.94, 1.04, 0.7, 0.05, 2],
     ];
-    pools.forEach(([cx, cy, reach, strength], index) => {
+    pools.forEach(([cx, cy, reach, strength, tone]) => {
       const x = this.width * cx;
       const y = this.height * cy;
       const glow = ctx.createRadialGradient(x, y, 0, x, y, span * reach);
-      glow.addColorStop(0, mix(this.tone(index), strength));
-      glow.addColorStop(0.5, mix(this.tone(index), strength * 0.34));
-      glow.addColorStop(1, mix(this.tone(index), 0));
+      glow.addColorStop(0, mix(this.tone(tone), strength));
+      glow.addColorStop(0.55, mix(this.tone(tone), strength * 0.3));
+      glow.addColorStop(1, mix(this.tone(tone), 0));
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, this.width, this.height);
     });
 
-    ctx.fillStyle = this.lineColor;
-    ctx.globalAlpha = 0.75;
+    ctx.fillStyle = INK;
+    ctx.globalAlpha = 0.14;
     const gap = 18;
     for (let x = gap; x < this.width; x += gap) {
       for (let y = gap; y < this.height; y += gap) {
         ctx.fillRect(x, y, 1, 1);
       }
     }
+
+    // Gentle corner vignette so the frame edges recede.
+    const vignette = ctx.createRadialGradient(
+      this.width / 2,
+      this.height / 2,
+      span * 0.25,
+      this.width / 2,
+      this.height / 2,
+      span * 0.85,
+    );
+    vignette.addColorStop(0, "rgba(8, 9, 11, 0)");
+    vignette.addColorStop(1, "rgba(8, 9, 11, 0.55)");
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, this.width, this.height);
+
     ctx.globalAlpha = 1;
     return canvas;
   }
@@ -728,7 +712,7 @@ const scenes: Record<Effect, Scene> = {
     g.label("voice intent", 0.66, 0.215, 0.45, 6.2, 2);
     g.label("BUY SOL/USD", 0.66, 0.29, 0.9, 7, 2);
     g.label("12.5 · market", 0.66, 0.37, 0.6, 6.6, 1);
-    g.check(0.7, 0.46, 0.06, clamp01(mod(t, 3) / 1.2), 0.85, 1);
+    g.check(0.7, 0.46, 0.06, clamp01(mod(t, 3) / 1.2), 0.85, 2);
     g.label("order filled", 0.75, 0.475, 0.5, 6.2, 1);
 
     const bars = 14;
