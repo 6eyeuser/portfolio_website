@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/resume`, lastModified, changeFrequency: "yearly", priority: 0.6 },
     { url: `${base}/certificate`, lastModified, changeFrequency: "yearly", priority: 0.4 },
     { url: `${base}/contact`, lastModified, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${base}/legal`, lastModified, changeFrequency: "yearly", priority: 0.2 },
   ];
 
   const projectRoutes: MetadataRoute.Sitemap = getProjects().map((project) => ({

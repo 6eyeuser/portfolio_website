@@ -29,7 +29,16 @@ export function SiteFooter() {
           <Link href="/resume" className="link">
             Resume
           </Link>
+          <Link href="/legal" className="link">
+            Legal &amp; disclaimer
+          </Link>
         </div>
+      </div>
+
+      <div className="page-container pb-10">
+        <p className="border-t border-line pt-5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
+          © {new Date().getFullYear()} {profile.name} · Work shown here is my own unless stated
+        </p>
       </div>
     </footer>
   );

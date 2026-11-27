@@ -218,6 +218,67 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* Header: sticky liquid glass                                          */
+/* ------------------------------------------------------------------ */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  isolation: isolate;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background-color: color-mix(in srgb, var(--bg) 58%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg) 5%, transparent);
+  transition:
+    background-color 320ms ease-out,
+    box-shadow 320ms ease-out,
+    border-color 320ms ease-out;
+}
+
+/* Two soft specular pools, so the glass reads as a lit pane rather than a tint. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+  background:
+    radial-gradient(
+      95% 170% at 12% -90%,
+      color-mix(in srgb, var(--accent) 18%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      70% 150% at 88% -110%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 66%
+    );
+  transition: opacity 320ms ease-out;
+}
+
+.site-header[data-scrolled] {
+  background-color: color-mix(in srgb, var(--bg) 74%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--line) 95%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fg) 6%, transparent),
+    0 14px 34px -22px color-mix(in srgb, var(--fg) 55%, transparent);
+}
+
+.site-header[data-scrolled]::before {
+  opacity: 0.8;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header,
+  .site-header[data-scrolled] {
+    background-color: var(--bg);
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Cursor: dot + 3D-tilting wireframe ring                             */
 /* ------------------------------------------------------------------ */
 
@@ -442,24 +503,68 @@ html.has-custom-cursor [role="button"] {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--line) 12%, transparent);
+  background:
+    radial-gradient(
+      120% 100% at 15% 0%,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 62%
+    ),
+    color-mix(in srgb, var(--line) 10%, transparent);
+  transition:
+    border-color 360ms ease-out,
+    background-color 360ms ease-out;
+}
+
+.effect-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 35%, transparent);
+}
+
+/* Detail pages give the scene real vertical room instead of a letterbox strip. */
+.effect-detail {
+  height: clamp(240px, 26vw, 340px);
 }
 
 .effect-frame canvas {
   display: block;
   width: 100%;
   height: 100%;
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.effect-link:hover .effect-frame {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+}
+
+.effect-link:hover canvas {
+  transform: scale(1.015);
+}
+
+@media (max-width: 640px) {
+  .effect-detail {
+    height: 240px;
+  }
 }
 
 .effect-tag {
   position: absolute;
   left: 10px;
   top: 8px;
+  z-index: 1;
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .effect-link:hover canvas {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

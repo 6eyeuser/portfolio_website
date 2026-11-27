@@ -85,7 +85,7 @@ export default async function ProjectPage({ params }: PageProps) {
       </header>
 
       <div className="mt-10">
-        <ProjectEffect variant={project.effect} height={190} />
+        <ProjectEffect variant={project.effect} className="effect-detail" />
       </div>
 
       <div className="mt-10 border-y border-line py-6">

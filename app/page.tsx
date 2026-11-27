@@ -67,7 +67,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="work" className="section scroll-mt-16">
+      <section id="work" className="section scroll-mt-24">
         <div className="page-container">
           <div className="flex items-baseline justify-between gap-6">
             <h2 className="mono-label">01 / Selected work</h2>
@@ -84,7 +84,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="experience" className="section scroll-mt-16">
+      <section id="experience" className="section scroll-mt-24">
         <div className="page-container">
           <p className="mono-label">02 / Experience</p>
           <h2 className="mt-4 text-2xl font-semibold sm:text-3xl">Experience</h2>
@@ -102,7 +102,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="toolkit" className="section scroll-mt-16">
+      <section id="toolkit" className="section scroll-mt-24">
         <div className="page-container">
           <p className="mono-label">03 / Toolkit</p>
           <p className="mt-3 text-sm text-muted">
@@ -136,7 +136,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="contact" className="section scroll-mt-16">
+      <section id="contact" className="section scroll-mt-24">
         <div className="page-container grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)] lg:gap-16">
           <div>
             <p className="mono-label">04 / Contact</p>

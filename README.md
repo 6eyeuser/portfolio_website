@@ -28,6 +28,7 @@ npm run typecheck
 | `/resume` | Current resume as structured HTML (print to PDF) |
 | `/certificate` | IIT Bhubaneswar internship certificate |
 | `/contact` | Contact form plus direct links |
+| `/legal` | Legal and disclaimer: content accuracy, contact-form data, cookies, reuse, liability |
 | `/api/contact` | Validated contact endpoint |
 | `/api/health` | Uptime check |
 | `/sitemap.xml`, `/robots.txt` | SEO |

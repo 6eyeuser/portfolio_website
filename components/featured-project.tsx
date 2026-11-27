@@ -16,7 +16,11 @@ export function FeaturedProject({
       className="grid gap-6 border-t border-line py-10 first:border-t-0 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-10"
       data-reveal
     >
-      <Link href={`/projects/${project.slug}`} aria-label={project.title} className="block">
+      <Link
+        href={`/projects/${project.slug}`}
+        aria-label={project.title}
+        className="effect-link block"
+      >
         <ProjectEffect variant={project.effect} height={168} />
       </Link>
 
