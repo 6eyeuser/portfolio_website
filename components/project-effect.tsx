@@ -724,67 +724,89 @@ const scenes: Record<Effect, Scene> = {
     g.label("reconciled · sepolia", 0.66, 0.86, 0.32, 6, 2);
   },
 
-  /* Settlement: wagers on the left, ACID transactions landing on the right. */
+  /* Plinko: one wager drops through the odds board and lands in a single payout
+     bucket, the way a finished match commits one whole settlement transaction. */
   settlement: (t, g) => {
-    g.panel(0.03, 0.16, 0.4, 0.62, 0.28, 2);
-    g.panel(0.57, 0.16, 0.4, 0.62, 0.28, 1);
-    g.label("odds feed", 0.05, 0.235, 0.45, 6.2, 2);
-    g.label("ledger", 0.59, 0.235, 0.45, 6.2, 1);
+    const rows = 7;
+    const step = 0.62 / rows;
+    const top = 0.32;
+    const rowGap = 0.058;
+    const bucketY = 0.78;
+    const drop = 1.85;
+    const cycle = 2.9;
+    const loop = mod(t, cycle);
+    const round = Math.floor(t / cycle);
 
-    const rows = [0.3, 0.44, 0.58];
-    const loop = mod(t, 7);
-    rows.forEach((y, i) => {
-      const settled = loop > 1.2 + i * 1.1;
-      g.rect(0.05, y, 0.34, 0.09, { stroke: settled ? 0.36 : 0.14, fill: 0.025, r: 2, tone: 2 });
-      g.rect(0.07, y + 0.032, 0.12 + i * 0.03, 0.016, {
-        fill: settled ? 0.4 : 0.16,
-        r: 1,
-        tone: 2,
-      });
+    // Deterministic per round, so the ball's path looks random but never repeats
+    // a frame-to-frame jitter or restarts mid-drop.
+    const flip = (index: number, row: number) => {
+      const value = Math.sin((index + 1) * 12.9898 + row * 78.233) * 43758.5453;
+      return value - Math.floor(value) > 0.5;
+    };
 
-      const progress = clamp01((loop - (1.2 + i * 1.1)) / 0.8);
-      g.curve(
-        0.4,
-        y + 0.045,
-        0.5,
-        y + 0.045 - 0.08,
-        0.59,
-        0.3 + i * 0.14 + 0.045,
-        settled ? 0.42 : 0.12,
-        1,
-        [2, 3],
-        1,
-      );
-      if (progress > 0 && progress < 1) {
-        const p = easeInOut(progress);
-        g.dot(
-          0.4 + (0.59 - 0.4) * p,
-          y + 0.045 + (0.3 + i * 0.14 + 0.045 - (y + 0.045)) * p,
-          1.5,
-          envelope(progress),
-          6,
-          1,
-        );
+    const points: [number, number][] = [[0.5, 0.2]];
+    let run = 0;
+    for (let i = 0; i < rows; i += 1) {
+      if (flip(round, i)) run += 1;
+      points.push([0.5 + (run - (i + 1) / 2) * step, top + i * rowGap]);
+    }
+    const finalX = points[points.length - 1]?.[0] ?? 0.5;
+    points.push([finalX, bucketY]);
+    const bucket = Math.round((finalX - 0.19) / step);
+
+    const travel = clamp01(loop / drop) * (points.length - 1);
+    const seg = Math.min(points.length - 2, Math.floor(travel));
+    const frac = clamp01(travel - seg);
+    const from = points[seg] ?? [0.5, 0.2];
+    const to = points[seg + 1] ?? from;
+    const bx = from[0] + (to[0] - from[0]) * easeInOut(frac);
+    const by = from[1] + (to[1] - from[1]) * Math.pow(frac, 1.3);
+    const settled = loop > drop + 0.1;
+    const fade = clamp01((cycle - loop) / 0.22);
+
+    // Board rails, then the pegs the ball deflects off.
+    g.line(0.5, 0.19, 0.19, top + (rows - 1) * rowGap, 0.12, 1, undefined, 2);
+    g.line(0.5, 0.19, 0.81, top + (rows - 1) * rowGap, 0.12, 1, undefined, 2);
+    for (let i = 0; i < rows; i += 1) {
+      for (let j = 0; j <= i; j += 1) {
+        const px = 0.5 + (j - i / 2) * step;
+        const py = top + i * rowGap;
+        const near = Math.hypot(bx - px, by - py) < 0.05;
+        g.dot(px, py, near ? 1.5 : 1.1, near ? 0.85 : 0.4, near ? 5 : 0, 0);
       }
+    }
 
-      g.rect(0.59, 0.3 + i * 0.14, 0.36, 0.09, {
-        stroke: settled ? 0.38 : 0.14,
-        fill: settled ? 0.08 : 0.02,
+    // The path already taken, drawn like a faint ledger line.
+    const trail: [number, number][] = [...points.slice(0, seg + 1), [bx, by]];
+    if (trail.length > 1) g.path(trail, 0.22, 1, [2, 3], 0, 2);
+
+    // Payout ladder. The bucket that takes the ball is the only one lit.
+    const ladder = ["5×", "2×", "0.5×", "0.2×", "0.2×", "0.5×", "2×", "5×"];
+    ladder.forEach((label, i) => {
+      const cx = 0.19 + i * step;
+      const hit = settled && i === bucket;
+      g.rect(cx - step * 0.44, bucketY, step * 0.88, 0.105, {
+        stroke: hit ? 0.55 : 0.15,
+        fill: hit ? 0.09 : 0.02,
         r: 2,
-        tone: 1,
+        tone: hit ? 1 : 0,
       });
-      g.check(0.615, 0.345 + i * 0.14, 0.055, settled ? clamp01(progress) : 0, 0.8, 0);
-      g.rect(0.66, 0.332 + i * 0.14, 0.14 + i * 0.02, 0.016, {
-        fill: settled ? 0.42 : 0.12,
-        r: 1,
-        tone: 1,
-      });
+      g.label(label, cx - step * 0.28, bucketY + 0.068, hit ? 0.95 : 0.3, 5.4, hit ? 1 : 0);
     });
 
-    g.rect(0.42, 0.82, 0.16, 0.055, { stroke: 0.3, r: 2, tone: 0 });
-    g.label("ACID", 0.445, 0.858, 0.6, 6.2, 0);
-    g.label("10 leagues · 1 pipeline", 0.63, 0.858, 0.38, 6, 1);
-    g.label("prisma tx", 0.05, 0.87, 0.32, 6, 2);
+    // The ball: a white chip with a soft signal-coloured halo.
+    g.dot(bx, by, 4.2, 0.12 * fade, 0, 1);
+    g.dot(bx, by, 2.4, 0.95 * fade, 9, 0);
+
+    if (settled) {
+      const flash = clamp01((loop - drop - 0.1) / 0.5);
+      g.check(0.08, 0.9, 0.05, flash, 0.75, 1);
+      g.label("settled · one commit", 0.118, 0.915, 0.2 + 0.55 * flash, 6, 1);
+    }
+
+    g.label("wager in", 0.05, 0.165, 0.4, 6.2, 2);
+    g.labelRight("payout ladder", 0.95, 0.165, 0.4, 6.2, 1);
+    g.label("prisma tx · acid", 0.05, 0.965, 0.28, 6, 2);
   },
 
   /* Classroom behaviour detection: boxes, classes and a tracking lock. */
