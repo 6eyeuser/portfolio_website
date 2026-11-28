@@ -46,6 +46,11 @@ export default function HomePage() {
 
         <p className="mt-4 max-w-[62ch] text-base text-muted">{profile.intro}</p>
 
+        <div className="mt-10 max-w-[62ch] border-l border-accent/50 pl-5">
+          <p className="mono-label">What I want to build</p>
+          <p className="mt-3 text-base sm:text-lg">{profile.ambition}</p>
+        </div>
+
         <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm">
           <Link href="#work" className="link">
             Selected work
@@ -127,11 +132,12 @@ export default function HomePage() {
           <div>
             <p className="mono-label">04 / Contact</p>
             <h2 className="mt-4 max-w-md text-xl font-semibold">
-              Hiring for a graduate software or AI engineering role?
+              Hiring for software, machine learning or research?
             </h2>
             <p className="mt-4 max-w-[52ch] text-sm text-muted">
-              {profile.availability}. The fastest way to judge the work is a case study; the
-              fastest way to reach me is below.
+              {profile.availability} — full-time, internship and project work, including
+              research-heavy problems that still have to ship. The fastest way to judge the
+              work is a case study; the fastest way to reach me is below.
             </p>
             <Link href="/contact" className="link mt-6 inline-block text-sm">
               Send a message →

@@ -16,8 +16,9 @@ export default function ContactPage() {
       <p className="mono-label">Contact</p>
       <h1 className="mt-4 text-2xl font-semibold sm:text-3xl">Send a message</h1>
       <p className="mt-4 max-w-[58ch] text-base text-muted">
-        {profile.availability}. Roles, projects, or a question about one of the case studies —
-        all welcome.
+        {profile.availability} — software engineering, machine learning and research, plus
+        project work and internships. A role, an idea, or a question about one of the case
+        studies: all welcome.
       </p>
 
       <div className="mt-12 grid gap-12 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:gap-16">

@@ -17,8 +17,9 @@ export default function ProjectsPage() {
       <p className="mono-label">{projects.length} case studies</p>
       <h1 className="mt-4 text-2xl font-semibold sm:text-3xl">Projects</h1>
       <p className="mt-4 max-w-[62ch] text-base text-muted">
-        Systems with a harness behind them. Each case study states the problem, the approach,
-        the results and what broke on the way — numbers as measured, not rounded up.
+        Every case study states the problem, the approach, the results and what broke on the
+        way — numbers as measured, not rounded up. Read them in order, or filter down to the
+        kind of work you are looking for.
       </p>
 
       <div className="mt-12">

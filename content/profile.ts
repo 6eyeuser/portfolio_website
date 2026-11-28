@@ -25,10 +25,12 @@ export const profile = {
   shortName: "Kartik",
   role: "Software Engineer · AI Engineer",
   headline:
-    "Final-year B.Tech CSE student building evaluated, production-minded AI systems.",
+    "Final-year B.Tech CSE student building AI and software systems that are measured, not assumed.",
   intro:
-    "I work on systems that have to prove themselves: a text-to-SQL agent measured on BIRD Dev, a cost-quality LLM router measured against a judge, and an autonomous terminal agent measured on a fixed task suite. Each one ships with the harness that produced its numbers.",
-  availability: "Available from August 2027",
+    "I take problems where the answer has to be checkable, then build the harness that checks it. That has meant a text-to-SQL agent evaluated on BIRD Dev, a cost-quality LLM router scored against a judge, an autonomous terminal agent held to a fixed task suite, and a computer-vision internship at IIT Bhubaneswar building classroom behaviour detection. Each one ships with the numbers, the failure cases included.",
+  ambition:
+    "I want to spend the next decade on software that is genuinely creative: systems nobody has quite built before, where machine learning does the part that rules cannot. Not chat wrappers — research ideas carried all the way to something a person can run. I care about both sides of that line, the model and the engineering around it, and I would rather ship one honest system than a dozen demos.",
+  availability: "Open to software & ML roles and projects",
   location: "Jhansi, Uttar Pradesh, India",
   photo: "/photo.webp",
   github: "https://github.com/6eyeuser",
