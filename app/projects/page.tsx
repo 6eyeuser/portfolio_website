@@ -5,7 +5,7 @@ import { getProjects } from "@/lib/projects";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Case studies with measured results: a local text-to-SQL agent, a cost-quality LLM router, an autonomous Docker terminal agent, ApexTrader, a sports betting platform, classroom behaviour detection, fake news detection and AstraLock.",
+    "Case studies with measured results: a local text-to-SQL agent, a cost-quality LLM router, an autonomous Docker terminal agent, ApexTrader, a sports betting platform, classroom behaviour detection, fake news detection, AstraLock, Hiring Desk, OutreachPilot (Java) and AdNexus.",
   alternates: { canonical: "/projects" },
 };
 

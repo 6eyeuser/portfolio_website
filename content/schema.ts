@@ -19,6 +19,9 @@ export const projectEffectSchema = z.enum([
   "vision",
   "text",
   "orbit",
+  "pipeline",
+  "outreach",
+  "ledger",
 ]);
 
 export const metricSchema = z.object({

@@ -20,7 +20,7 @@ npm run typecheck
 | Route | What it is |
 | --- | --- |
 | `/` | Hero with photo, four featured case studies, experience timeline, toolkit, contact |
-| `/projects` | All eight case studies, filterable by tag |
+| `/projects` | All eleven case studies, filterable by tag |
 | `/projects/[slug]` | Case study with its own canvas animation, video, metrics and links |
 | `/coding` | DSA and competitive-programming record, read live from LeetCode, Codeforces and CodeChef |
 | `/skills/[skill]` | Case studies whose stack includes that skill; every toolkit chip links here |

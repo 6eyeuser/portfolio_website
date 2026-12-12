@@ -14,6 +14,10 @@ const STOPWORDS = new Set(["js", "api", "apis", "and", "or", "of", "the"]);
 const ALIASES: Record<string, string[]> = {
   sql: ["sqlite", "postgresql"],
   react: ["next"],
+  hybrid: ["bm25", "retrieval", "dense", "rrf"],
+  yolov8: ["yolo11", "tensorrt"],
+  deepgram: ["nova-2"],
+  asp: ["net"],
 };
 
 function tokens(value: string): string[] {

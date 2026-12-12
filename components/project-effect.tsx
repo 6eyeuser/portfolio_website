@@ -12,13 +12,16 @@ const CAPTIONS: Record<Effect, string> = {
   vision: "yolo11 · map 69.5",
   text: "bert · liar",
   orbit: "ekf · virtual lock",
+  pipeline: "6 stages · cited answers",
+  outreach: "industry → sent mail",
+  ledger: "rls · 25.6 s → 0.67 s",
 };
 
 /**
  * Instrument palette: white structure over black, with up to two muted signal
  * hues. Tone 0 is always the ink, tone 1 and tone 2 are the scene's channels
  * (enter/exit, up/down, cheap/strong). Keeping it to four colours is what makes
- * eight different scenes read as one professional set.
+ * eleven different scenes read as one professional set.
  */
 const INK = "#e9ebee";
 const GREEN = "#4cc38a";
@@ -34,6 +37,9 @@ const TONES: Record<Effect, [string, string]> = {
   vision: [BLUE, GREEN],
   text: [RED, GREEN],
   orbit: [BLUE, GREEN],
+  pipeline: [BLUE, GREEN],
+  outreach: [GREEN, BLUE],
+  ledger: [BLUE, GREEN],
 };
 
 /** The stage every scene is drawn on. */
@@ -932,6 +938,173 @@ const scenes: Record<Effect, Scene> = {
     g.labelRight("120+ fps", 0.97, 0.9, 0.38, 6, 1);
     g.label("blackout", 0.5, 0.9, 0.3, 6, 2);
   },
+
+  /* Hiring Desk: a candidate card moving through the pipeline, with the
+     assistant's proposal waiting for a human approval before any write. */
+  pipeline: (t, g) => {
+    const names = ["new", "screen", "call", "onsite", "offer", "hired"];
+    const colW = 0.94 / names.length;
+    const top = 0.17;
+    const boardH = 0.44;
+    const cycle = 2.4;
+    const stage = Math.floor(mod(t, cycle * (names.length - 1)) / cycle);
+
+    g.panel(0.03, top, 0.94, boardH, 0.26, 0);
+    names.forEach((name, i) => {
+      const x = 0.03 + i * colW;
+      if (i > 0) g.line(x, top, x, top + boardH, 0.12, 1, undefined, 0);
+      g.label(name, x + 0.012, top - 0.035, i === stage ? 0.85 : 0.4, 5.8, i === stage ? 2 : 0);
+    });
+
+    const cards = [
+      { col: 0, y: 0.47, label: "A. Rao" },
+      { col: 1, y: 0.20, label: "M. Iyer" },
+      { col: 2, y: 0.47, label: "S. Khan" },
+      { col: 4, y: 0.20, label: "D. Bose" },
+    ];
+    cards.forEach((card) => {
+      const x = 0.03 + card.col * colW + 0.014;
+      g.rect(x, card.y, colW - 0.028, 0.10, { fill: 0.04, stroke: 0.18, r: 3, tone: 1 });
+      g.label(card.label, x + 0.012, card.y + 0.043, 0.6, 5.4, 0);
+      g.label("3 d", x + 0.012, card.y + 0.078, 0.28, 5, 1);
+    });
+
+    const progress = easeInOut(clamp01(mod(t, cycle) / 1.1));
+    const cardX = 0.03 + (stage + progress) * colW + 0.014;
+    g.rect(cardX, 0.33, colW - 0.028, 0.115, {
+      fill: 0.14,
+      stroke: 0.5,
+      r: 3,
+      tone: 2,
+    });
+    g.label("K. Verma", cardX + 0.012, 0.392, 0.92, 5.4, 0);
+    g.label("moved", cardX + 0.012, 0.435, 0.5, 5, 2);
+
+    g.line(0.06, 0.555, 0.94, 0.555, 0.1, 1, undefined, 0);
+    for (let i = 0; i < names.length; i += 1) {
+      const x = 0.06 + i * 0.176;
+      const reached = i <= stage + 1;
+      g.dot(x, 0.555, reached ? 1.6 : 1.1, reached ? 0.8 : 0.25, reached ? 5 : 0, 2);
+    }
+
+    g.panel(0.03, 0.68, 0.94, 0.22, 0.22, 0);
+    g.label("assistant proposes", 0.05, 0.735, 0.4, 5.6, 1);
+    g.label("stage move", 0.05, 0.785, 0.8, 6.4, 1);
+    g.label("pending action", 0.05, 0.85, 0.32, 5.4, 1);
+
+    g.line(0.27, 0.79, 0.35, 0.79, 0.22, 1, [2, 3], 0);
+    const approve = clamp01(mod(t, 4.8) / 1.6);
+    g.label("human approval", 0.37, 0.775, 0.6, 6, 0);
+    g.check(0.64, 0.79, 0.05, approve, 0.85, 2);
+    g.label(approve > 0.98 ? "write · via=assistant" : "waiting", 0.68, 0.79, 0.5, 5.6, 2);
+    g.label("audit log · every write", 0.37, 0.85, 0.3, 5.2, 0);
+  },
+
+  /* OutreachPilot: a target industry becomes scored companies, then a typed
+     email, then a send and a tracked reply. */
+  outreach: (t, g) => {
+    g.panel(0.03, 0.2, 0.25, 0.26, 0.3, 0);
+    g.label("industry", 0.05, 0.26, 0.42, 5.6, 0);
+    g.label("fintech · Berlin", 0.05, 0.33, 0.85, 6.2, 2);
+    g.label("ICP filter", 0.05, 0.405, 0.3, 5.2, 0);
+    g.line(0.28, 0.33, 0.32, 0.33, 0.24, 1, [2, 3], 2);
+
+    g.panel(0.32, 0.14, 0.35, 0.64, 0.3, 1);
+    g.label("discovered · scored", 0.34, 0.2, 0.45, 5.6, 1);
+
+    const list = [
+      { name: "northwind", score: 0.86 },
+      { name: "lumen pay", score: 0.74 },
+      { name: "arc bank", score: 0.61 },
+      { name: "tally co", score: 0.48 },
+    ];
+    const activeRow = Math.floor(mod(t * 0.7, list.length));
+    list.forEach((row, i) => {
+      const y = 0.25 + i * 0.115;
+      const on = i === activeRow;
+      g.rect(0.335, y, 0.32, 0.095, {
+        fill: on ? 0.09 : 0.02,
+        stroke: on ? 0.4 : 0.12,
+        r: 2,
+        tone: 1,
+      });
+      g.label(row.name, 0.345, y + 0.038, on ? 0.9 : 0.45, 5.6, 0);
+      g.bar(0.345, y + 0.056, 0.16, 0.016, row.score, 0.55, 1);
+      g.label(row.score.toFixed(2), 0.6, y + 0.072, on ? 0.6 : 0.26, 5, 1);
+    });
+
+    g.line(0.67, 0.33, 0.70, 0.33, 0.22, 1, [2, 3], 1);
+
+    g.panel(0.70, 0.14, 0.27, 0.38, 0.32, 2);
+    g.label("draft · grok", 0.72, 0.2, 0.45, 5.6, 2);
+    const lines = ["hi maya,", "saw arc bank's", "new payout api..."];
+    const loop = mod(t, 5.2);
+    lines.forEach((line, i) => {
+      const start = 0.4 + i * 0.9;
+      if (loop < start) return;
+      const p = clamp01((loop - start) / 0.8);
+      const caret = p < 1 && mod(t, 0.8) < 0.45 ? "▌" : "";
+      g.label(
+        `${line.slice(0, Math.ceil(line.length * p))}${caret}`,
+        0.72,
+        0.275 + i * 0.065,
+        p >= 1 ? 0.62 : 0.9,
+        5.4,
+        0,
+      );
+    });
+
+    const sent = clamp01((loop - 4.2) / 0.7);
+    g.check(0.72, 0.6, 0.045, sent, 0.85, 2);
+    g.label("sent via gmail", 0.755, 0.61, sent > 0.5 ? 0.6 : 0.25, 5.6, 2);
+    g.label("reply tracked", 0.755, 0.665, 0.3, 5.2, 1);
+
+    g.label("industry → leads → email", 0.03, 0.9, 0.35, 5.8, 0);
+    g.labelRight("spring boot · java 21", 0.97, 0.9, 0.3, 5.4, 1);
+  },
+
+  /* AdNexus: a query meets the database isolation wall, one tenant's rows
+     return, and the latency comparison sits underneath. */
+  ledger: (t, g) => {
+    g.panel(0.03, 0.16, 0.27, 0.26, 0.3, 0);
+    g.label("report", 0.05, 0.22, 0.42, 5.6, 0);
+    g.label("30-day totals", 0.05, 0.29, 0.8, 6.2, 0);
+    g.label("tenant 7 · analyst", 0.05, 0.365, 0.32, 5.2, 2);
+
+    g.line(0.3, 0.27, 0.35, 0.27, 0.2, 1, [2, 3], 0);
+
+    g.rect(0.35, 0.13, 0.018, 0.32, { fill: 0.13, tone: 1 });
+    g.label("RLS", 0.344, 0.12, 0.5, 5.4, 1);
+
+    g.panel(0.39, 0.16, 0.28, 0.26, 0.32, 2);
+    g.label("rows · tenant 7", 0.41, 0.22, 0.42, 5.4, 2);
+    const reveal = mod(t, 3.4) / 1.2;
+    for (let i = 0; i < 3; i += 1) {
+      const on = clamp01(reveal - i * 0.25);
+      const y = 0.26 + i * 0.048;
+      g.rect(0.405, y, 0.24, 0.034, { fill: 0.03 + on * 0.1, r: 2, tone: 2 });
+      g.rect(0.415, y + 0.011, (0.09 + i * 0.04) * (0.4 + on * 0.6), 0.012, {
+        fill: 0.26 + on * 0.3,
+        r: 1,
+        tone: 2,
+      });
+    }
+
+    g.panel(0.70, 0.16, 0.27, 0.26, 0.2, 1);
+    g.label("rows · other tenant", 0.72, 0.22, 0.35, 5.4, 1);
+    g.label("0", 0.72, 0.33, 0.8, 9, 1);
+    g.label("filtered in the database", 0.72, 0.39, 0.3, 5, 1);
+
+    g.label("fact query", 0.05, 0.62, 0.4, 5.6, 0);
+    g.label("before", 0.05, 0.69, 0.32, 5, 1);
+    g.bar(0.14, 0.672, 0.5, 0.024, 1, 0.6, 1);
+    g.label("25.6 s", 0.655, 0.69, 0.5, 5.2, 1);
+    g.label("after", 0.05, 0.76, 0.32, 5, 2);
+    g.bar(0.14, 0.742, 0.5, 0.024, 0.026, 0.6, 2);
+    g.label("0.67 s", 0.17, 0.782, 0.6, 5.2, 2);
+    g.label("4–9 ms cached", 0.05, 0.86, 0.35, 5.2, 2);
+    g.labelRight("shapley · in-process", 0.95, 0.86, 0.3, 5, 1);
+  },
 };
 
 type Props = {
@@ -943,7 +1116,7 @@ type Props = {
 
 /**
  * One canvas per project, one idea per canvas. Each scene is drawn from the
- * accent and line tokens so the eight animations still read as a set, and each
+ * accent and line tokens so the eleven animations still read as a set, and each
  * one illustrates what its own project actually does.
  */
 export function ProjectEffect({ variant, height, className = "" }: Props) {

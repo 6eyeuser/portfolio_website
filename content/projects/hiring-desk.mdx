@@ -1,0 +1,75 @@
+---
+slug: hiring-desk
+title: Hiring Desk
+summary: "A recruitment tracker with an assistant that answers from live rows and uploaded policy, cites every claim, admits when it does not know, and writes nothing without an explicit yes."
+role: Full-stack build
+featured: false
+order: 9
+effect: pipeline
+demo: https://hiring-desk-frontend.vercel.app
+tags: [Full-stack, AI, Backend]
+stack:
+  - Django 5.1
+  - Django REST Framework
+  - PostgreSQL
+  - React 18 + Vite
+  - TanStack Query
+  - dnd-kit
+  - BM25 retrieval
+  - Groq (gpt-oss-120b)
+repo: https://github.com/6eyeuser/Hiring-desk
+metrics:
+  - value: "6 stages"
+    label: "Hiring pipeline with drag, stage history and an audit log on every write"
+  - value: "0 writes"
+    label: "Changes the assistant can make without an explicit human approval"
+  - value: "Cited"
+    label: "Answers that must carry a source chip or become a standard unknown reply"
+---
+
+import { Architecture } from "@/components/architecture";
+
+## The problem
+
+A hiring tracker is easy to build badly. Jobs and candidates are two tables, a pipeline is a status field, and the demo looks finished. The hard part is the assistant that everyone wants to bolt on: a chat box that reads the database and a policy PDF, then answers questions about both. That model will invent a candidate. It will quote a policy that does not exist. It will quietly move a person to a new stage because the sentence sounded like a request.
+
+The brief was an assistant that is useful and still safe: answers grounded in tool results, citations that are checked by the server, and a write path that only a human can open.
+
+## Approach
+
+- **Six-stage pipeline with real history.** Jobs and candidates live in Django models with a stage history row per move and an audit entry per write, so the board is not the only record of what happened.
+- **Messy CSV import with a review step.** The importer parses a deliberately broken file, shows exactly what it cleaned, and commits only after the user accepts the preview.
+- **Retrieval before generation.** A BM25 index over uploaded documents returns no chunks when nothing clears `RETRIEVAL_MIN_SCORE`, so a policy question with no support never reaches the model with fake evidence.
+- **Citations checked server-side.** Every `source_id` in an answer must come from a tool call in the same turn. Invalid chips are dropped, and a "known" answer with no valid citation is replaced with the standard unknown reply.
+- **No read tool, no answer.** If the model answers a data question without calling a tool, the server replaces the answer. Small talk is the only exception, and a mentioned candidate who appears in no tool result is caught the same way.
+- **Pending actions, not direct writes.** Assistant tools can only create `PendingAction` rows. Approval re-checks the current object, re-validates the payload, verifies the expected stage, then calls the same service function the REST API uses.
+
+<Architecture
+  steps={[
+    "React board: jobs, candidates, drag between stages",
+    "Django REST API with role permissions",
+    "Assistant turn: tool calls over jobs, candidates, policies",
+    "BM25 retrieval and server-side citation validation",
+    "Proposed PendingAction shown with a source chip",
+    "Human approval re-validates, then writes with via=assistant",
+  ]}
+/>
+
+## Results
+
+| Area | What it does | Note |
+| --- | --- | --- |
+| Pipeline | Six stages, drag and drop | Stage history plus audit log |
+| Import | CSV with a preview | Cleaning is shown before commit |
+| Data answers | From the database only | Answer replaced when no read tool ran |
+| Policy answers | BM25 over uploads | Empty evidence returns "I don't know" |
+| Writes | Pending actions | Approval re-checks permissions and stage |
+| Roles | Admin, Recruiter, Viewer | Enforced by the API, mirrored in the UI |
+
+The demo ships with a seeded workspace: three accounts, six jobs, forty candidates and one policy document. Nothing in the assistant is prompt-only; the checks that keep it honest are server code, so a different model behind the same endpoint cannot bypass them.
+
+## What I took from it
+
+Grounding is a server property, not a prompt property. A system prompt that says "cite your sources" is a request. A validator that rewrites the answer when the citation is missing is a guarantee, and it is the version a reviewer can test.
+
+The second lesson is about write paths. Once an assistant can propose changes, the interesting design work moves to the approval step: what gets re-read, what gets re-validated, and which function the final write is allowed to call.

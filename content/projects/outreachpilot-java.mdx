@@ -1,0 +1,75 @@
+---
+slug: outreachpilot-java
+title: OutreachPilot (Java)
+summary: "A business-development copilot rewritten in Java 21 and Spring Boot: type an industry, score the leads, draft researched cold email, send from Gmail and track the pipeline."
+role: Java rewrite and deployment
+featured: false
+order: 10
+effect: outreach
+demo: https://outreachpilot-ioba.onrender.com
+tags: [Backend, Full-stack, AI]
+stack:
+  - Java 21
+  - Spring Boot 3.3
+  - Spring JDBC (plain SQL)
+  - PostgreSQL 16
+  - Vanilla ES modules
+  - Serper API
+  - Groq (Grok)
+  - Gmail API
+repo: https://github.com/6eyeuser/outreachPilot-java
+metrics:
+  - value: "Java 21"
+    label: "Spring Boot 3.3 rewrite that keeps the original HTTP contract"
+  - value: "0 ORM"
+    label: "Plain SQL over Spring JDBC; schema and seed apply on first start"
+  - value: "1 command"
+    label: "Embedded Postgres 16 starts in-process when no URL is set"
+---
+
+import { Architecture } from "@/components/architecture";
+
+## The problem
+
+The first version of OutreachPilot was a Next.js prototype: type an industry, find companies, enrich and score the leads, draft a cold email, send it, then track replies and follow-ups. It worked, and it was tied to the Node runtime.
+
+The rewrite had a different goal: move the whole product to Java 21 and Spring Boot without breaking the contract the frontend already used, and without turning the data layer into an ORM exercise. Plain SQL, a real Postgres schema, and a build that starts on a machine with nothing installed.
+
+## Approach
+
+- **Same routes, new runtime.** The Spring controllers keep the paths, payloads and status codes the existing frontend calls, so the client moved from Next.js to static files without a rewrite.
+- **Plain SQL over Spring JDBC.** Every statement is an explicit query against a versioned schema in `src/main/resources/db`. No ORM mapping layer, no generated migrations hidden from the reader.
+- **Schema and seed on first start.** `schema.sql` and `seed.sql` apply automatically, so a fresh database is a working demo with fictional companies on the reserved `.example.com` domain.
+- **Embedded Postgres fallback.** When `DATABASE_URL` is unset, the app starts an in-process Postgres 16 and keeps data in a temporary directory. A reviewer can clone and run with no database install.
+- **Static frontend, no build step.** The UI is HTML plus vanilla ES modules served by Spring Boot. It keeps a demo-only session gate, a mobile drawer and the same workspace pages.
+- **Deployable as one container.** A `Dockerfile` and a `render.yaml` blueprint run the service with managed Postgres and a `/api/health` check.
+
+<Architecture
+  steps={[
+    "Industry typed into the workspace",
+    "Serper discovery fills companies",
+    "Enrichment and lead scoring",
+    "Groq drafts a researched email",
+    "Human approval opens the Gmail send path",
+    "Replies, follow-ups and pipeline tracking",
+  ]}
+/>
+
+## Results
+
+| Area | What it does | Note |
+| --- | --- | --- |
+| Backend | Spring Boot 3.3 on Java 21 | Web, JDBC, validation, health check |
+| Database | PostgreSQL 16 | Schema and seed applied at startup |
+| Local run | Embedded Postgres | No install, data is temporary |
+| Frontend | Static HTML and ES modules | Served from the backend, no build step |
+| Sending | Gmail OAuth | Stays `gmail_not_configured` until a token exists |
+| Hosting | Docker on Render | One web service with managed Postgres |
+
+The demo gate is honest about what it is: `sessionStorage` marks a session as authenticated, and the API routes stay open. It is a presentation guard, not authentication, and the readme says so.
+
+## What I took from it
+
+Rewriting in a second language is a good test of a contract. If the routes and payloads are the real interface, moving from Node to Java is a port. If the interface was the framework's habits, the rewrite turns into a redesign, and that difference is worth knowing before the work starts.
+
+The embedded database fallback also paid for itself. The shortest path from "clone this" to "see it working" decides whether anyone looks at the project at all.

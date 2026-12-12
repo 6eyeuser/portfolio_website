@@ -1,0 +1,76 @@
+---
+slug: adnexus
+title: AdNexus
+summary: "Multi-tenant ad analytics where SQL Server row-level security hides other agencies' rows, and a hash-join memory wait was cut from 25 seconds to under one."
+role: Full-stack build and performance work
+featured: false
+order: 11
+effect: ledger
+demo: https://ad-ledger-xi-steel.vercel.app
+tags: [Full-stack, Backend]
+stack:
+  - .NET 10
+  - C#
+  - ASP.NET Core
+  - Dapper
+  - SQL Server 2022 (RLS)
+  - Vue 3 + TypeScript
+  - Pinia
+  - Apache ECharts
+  - Redis (optional L2)
+  - Docker on AWS EC2
+repo: https://github.com/6eyeuser/AdLedger
+metrics:
+  - value: "25.6 s → 0.67 s"
+    label: "Parameterized fact query after the loop-join and MAXDOP 1 hint"
+  - value: "4–9 ms"
+    label: "Dashboard repeats served from the tenant-keyed L1 cache"
+  - value: "540+"
+    label: "Daily campaign rows ingested from Google and Meta into SQL Server"
+---
+
+import { Architecture } from "@/components/architecture";
+
+## The problem
+
+An agency dashboard has two jobs that pull in opposite directions. It must be fast on a small cloud database, and it must be impossible for one client to see another client's campaigns. The usual answer is a `WHERE TenantId = @tenant` in every query, which works until one query forgets it, or a developer adds a report without the filter.
+
+The first deployed version had a second problem: the dashboard took 15–50 seconds. The database was not short of CPU. It was waiting.
+
+## Approach
+
+- **Isolation in the database.** Row-level security with `SESSION_CONTEXT('TenantId')` applies a block and filter predicate to every tenant-scoped table, so a query that omits `WHERE TenantId` still returns nothing from another agency.
+- **Found the wait, not the query.** Profiling `sys.dm_exec_requests` showed 23–25 s `RESOURCE_SEMAPHORE` waits from hash-join memory grants larger than the instance could satisfy, while using about 16 ms of CPU.
+- **Fix the plan.** `OPTION (LOOP JOIN, MAXDOP 1)` on the fact joins took the same parameterized query from 25.6 s to 0.67 s.
+- **Fewer round trips.** A single-batch `SummaryAsync` call over `QueryMultipleAsync` returns six summary result sets in one round trip instead of six.
+- **Cache by tenant and version.** A 60 s `IMemoryCache` L1 keyed by tenant plus data version makes repeats 4–9 ms; Redis is available as an optional L2 and is not required.
+- **Analytics in-process.** Attribution (first touch, last touch, linear, time decay and exact Shapley) and the assistant's rules parser run inside the API, so the deployment is one container and no side-car timeouts.
+
+<Architecture
+  steps={[
+    "Vue 3 SPA on Vercel with a same-origin API proxy",
+    ".NET 10 API on EC2: JWT cookie, RBAC policies",
+    "Dapper sets the tenant in SESSION_CONTEXT",
+    "SQL Server RLS filters every tenant-scoped table",
+    "L1 per-tenant cache, optional Redis L2",
+    "Reports, attribution, anomalies and CSV export",
+  ]}
+/>
+
+## Results
+
+| Change | Effect |
+| --- | --- |
+| `OPTION (LOOP JOIN, MAXDOP 1)` | 25.6 s → 0.67 s on the same parameterized query |
+| Single-batch summary | Six result sets in one round trip |
+| L1 cache, 60 s per tenant | Repeats 4–9 ms |
+| 15 s cached data version | Removes a per-request tenant lookup |
+| In-process Shapley | No side-car HTTP call to time out |
+
+The demo seeds two tenants that share identical external campaign IDs, which makes isolation something a reviewer can try instead of something the readme claims. Roles are `Admin`, `Analyst` and `Viewer`, enforced by server policies and mirrored in the UI.
+
+## What I took from it
+
+A slow query is not always a slow query. This one looked like a heavy join and was actually a memory grant the instance could never satisfy, so the fix was a plan shape, not an index. Reading the wait type first saved the work of rewriting a report that was never the problem.
+
+The second lesson is that security boundaries belong in the storage layer. Application filters are a convention. A policy in the database is a boundary.

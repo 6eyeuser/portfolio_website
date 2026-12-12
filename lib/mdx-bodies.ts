@@ -17,4 +17,7 @@ export const projectBodies: Record<string, () => Promise<MdxModule>> = {
     import("@/content/projects/classroom-behavior-recognition.mdx"),
   "fake-news-bert": () => import("@/content/projects/fake-news-bert.mdx"),
   astralock: () => import("@/content/projects/astralock.mdx"),
+  "hiring-desk": () => import("@/content/projects/hiring-desk.mdx"),
+  "outreachpilot-java": () => import("@/content/projects/outreachpilot-java.mdx"),
+  adnexus: () => import("@/content/projects/adnexus.mdx"),
 };
